@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DUO SIGNALS · 你的冷暴力浓度 VS 他的共情电量</title>
+  <style>
+    :root {
+      --bg-primary: #0b0b10;
+      --bg-card: #14151f;
+      --bg-elevated: #1d1f2d;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(251, 113, 133, 0.38);
+      --text-main: #f5f5f7;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent-ice: #38bdf8;
+      --accent-warm: #fb7185;
+      --accent-gold: #fbbf24;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.09), transparent 45%),
+        radial-gradient(circle at 82% 8%, rgba(251, 113, 133, 0.09), transparent 45%);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 18px calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .eyebrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 28px;
+    }
+
+    .view { display: none; animation: fadeIn 0.35s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 12px;
+      color: #fecdd3;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.28);
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(120deg, var(--accent-ice) 0%, #fff 48%, var(--accent-warm) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; color: var(--accent-gold); }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mode-card.selected {
+      border-color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.07);
+    }
+    .mode-tag {
+      font-size: 11px;
+      color: var(--accent-gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .mode-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .mode-desc { font-size: 12px; color: var(--text-muted); }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #fb7185, #fbbf24);
+      color: #0b0b10;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.24); }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+
+    .disclaimer {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--bg-elevated);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-ice), var(--accent-warm));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .question-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 18px;
+    }
+    .q-index {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 13px 16px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn:hover { border-color: rgba(251, 191, 36, 0.5); }
+    .option-btn.active {
+      border-color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fff;
+    }
+    .opt-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .center-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 16px;
+      padding: 34px 22px;
+      text-align: center;
+    }
+    .sealed-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      border-radius: 99px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      margin-bottom: 14px;
+    }
+    .step-list {
+      text-align: left;
+      max-width: 320px;
+      margin: 22px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .step-item {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-dim);
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+    .step-item.done { color: var(--accent-gold); }
+    .locked-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 22px 0;
+    }
+    .locked-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 8px;
+    }
+    .locked-q { font-size: 20px; font-weight: 700; color: var(--accent-gold); filter: blur(2px); }
+    .locked-t { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .report-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dual-hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hero-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .hero-box.ice { border-top: 3px solid var(--accent-ice); }
+    .hero-box.warm { border-top: 3px solid var(--accent-warm); }
+    .hero-kicker { font-size: 11px; color: var(--text-muted); }
+    .hero-en { font-size: 11px; letter-spacing: 0.12em; margin-top: 4px; opacity: 0.75; }
+    .hero-name { font-family: var(--font-serif); font-size: 21px; font-weight: 700; margin: 4px 0; }
+    .hero-score { font-size: 25px; font-weight: 800; }
+    .ice .hero-score { color: var(--accent-ice); }
+    .warm .hero-score { color: var(--accent-warm); }
+
+    .verdict-banner {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .verdict-tag {
+      color: var(--accent-gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 7px;
+      background: var(--bg-elevated);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill-ice { height: 100%; background: var(--accent-ice); border-radius: 99px; }
+    .bar-fill-warm { height: 100%; background: var(--accent-warm); border-radius: 99px; }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .matrix-item {
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 12px;
+      border-left: 3px solid var(--text-dim);
+    }
+    .matrix-item.lvl-1 { border-left-color: #6b7280; }
+    .matrix-item.lvl-2 { border-left-color: #eab308; }
+    .matrix-item.lvl-3 { border-left-color: #f97316; }
+    .matrix-item.lvl-4 { border-left-color: #fb7185; }
+    .matrix-tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.06);
+      float: right;
+    }
+
+    .dict-list { display: flex; flex-direction: column; gap: 8px; }
+    .dict-row {
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dict-left { color: var(--accent-ice); font-weight: 600; flex-shrink: 0; }
+    .dict-right { color: var(--text-muted); text-align: right; }
+
+    .radar-wrap { display: flex; justify-content: center; margin: 6px 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      right: 16px;
+      top: 14px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .input-code {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: #fff;
+      font-size: 15px;
+      margin: 14px 0;
+      text-transform: uppercase;
+    }
+    .history-item {
+      padding: 12px;
+      background: var(--bg-elevated);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="eyebrow">
+      <span>VII · DUO SIGNALS</span>
+      <span>04 / SILENT ICE VS EMPATHY BATTERY</span>
+    </div>
+
+    <section id="view-home" class="view active">
+      <span class="hero-badge">适合发给对象 / 暧昧对象一起测的对答案测评</span>
+      <h1>你的冷暴力浓度 VS 他的共情电量</h1>
+      <p class="subtitle">吵架时你是在“静音关机”，还是在“等对方读心”？测出冷漠浓度与共情续航，顺便领一份吵架翻译器。</p>
+
+      <div class="stats-strip">
+        <div>
+          <div class="stat-num">35</div>
+          <div class="stat-label">道吵架/冷战情境</div>
+        </div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="stat-label">种对照模式</div>
+        </div>
+        <div>
+          <div class="stat-num">4 min</div>
+          <div class="stat-label">预计作答时长</div>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card" data-mode="single" onclick="selectMode('single')">
+          <span class="mode-tag">单轨 · 冰点</span>
+          <div class="mode-title">基础版</div>
+          <div class="mode-desc">七种冷暴力反应 · 七维雷达</div>
+        </div>
+        <div class="mode-card selected" data-mode="dual" onclick="selectMode('dual')">
+          <span class="mode-tag">双轨 · 对答案</span>
+          <div class="mode-title">冰点 VS 电量</div>
+          <div class="mode-desc">冷暴力浓度 × 共情续航对照</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="handleStartClick()">开始测试</button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="openHistoryModal()">测试记录</button>
+        <button class="btn btn-secondary" onclick="fillDemoAndRun()">一键体验演示</button>
+      </div>
+
+      <p class="disclaimer">本测试仅用于亲密沟通觉察与娱乐互动，不作为心理诊断依据。</p>
+    </section>
+
+    <section id="view-quiz" class="view">
+      <div class="quiz-header">
+        <span>冷暴力浓度与共情电量测评</span>
+        <span id="quiz-counter">第 1 / 35 题</span>
+      </div>
+      <div class="progress-bar">
+        <div id="quiz-progress" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <div id="q-number" class="q-index">01.</div>
+        <div id="q-text" class="q-text">题目加载中...</div>
+        <div id="options-container" class="options-list"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-prev" class="btn btn-secondary" onclick="prevQuestion()">上一题</button>
+        <button id="btn-next" class="btn-primary" onclick="nextQuestion()">下一题</button>
+      </div>
+    </section>
+
+    <section id="view-analyzing" class="view">
+      <div class="center-card">
+        <span class="sealed-badge">CALIBRATING SIGNAL</span>
+        <h2 style="font-family: var(--font-serif); margin-bottom: 8px;">正在扫描吵架时的情绪频道</h2>
+        <p style="font-size: 13px; color: var(--text-muted);">正在测算沉默时长、反话密度与共情续航余量。</p>
+        <div class="step-list">
+          <div id="step-1" class="step-item"><span>01. 回收 35 组亲密摩擦样本</span><span>等待中</span></div>
+          <div id="step-2" class="step-item"><span>02. 计算冷暴力浓度指数</span><span>等待中</span></div>
+          <div id="step-3" class="step-item"><span>03. 评估共情电量与续航阈值</span><span>等待中</span></div>
+          <div id="step-4" class="step-item"><span>04. 生成对答案报告与翻译器</span><span>等待中</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-sealed" class="view">
+      <div class="center-card">
+        <span class="sealed-badge">REPORT READY · SEALED</span>
+        <h2 style="font-family: var(--font-serif); margin-bottom: 8px;">你的冰点与电量报告已生成</h2>
+        <p style="font-size: 13px; color: var(--text-muted);">解锁后可查看双轨雷达、冷战触发矩阵、反话翻译器与对答案文案。</p>
+
+        <div class="locked-preview">
+          <div class="locked-box">
+            <div class="locked-q">74%</div>
+            <div class="locked-t">冷暴力浓度</div>
+          </div>
+          <div class="locked-box">
+            <div class="locked-q">68%</div>
+            <div class="locked-t">共情电量</div>
+          </div>
+          <div class="locked-box">
+            <div class="locked-q">04</div>
+            <div class="locked-t">摩擦触发点</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="unlockReport()">解锁并查看完整报告</button>
+      </div>
+    </section>
+
+    <section id="view-report" class="view">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="sealed-badge" id="report-badge">ICE VS BATTERY · 对答案报告</span>
+        <h1 id="report-main-title" style="font-size: 25px;">冷暴力浓度 VS 共情电量</h1>
+        <p style="font-size: 13px; color: var(--text-muted);">“不说话不是没有情绪，有时只是电量耗尽了。”</p>
+      </div>
+
+      <div id="report-hero-container"></div>
+
+      <div class="verdict-banner">
+        <span id="verdict-tag" class="verdict-tag">关系张力诊断</span>
+        <div id="verdict-text"></div>
+      </div>
+
+      <div class="report-section">
+        <div class="section-title">
+          <span id="radar-title">双轨冰点/电量雷达</span>
+          <span style="font-size: 11px; color: var(--text-muted);">独立百分制</span>
+        </div>
+        <div id="radar-container" class="radar-wrap"></div>
+      </div>
+
+      <div class="report-section">
+        <div class="section-title"><span>七种冷暴力浓度排行</span></div>
+        <div id="ice-bars"></div>
+      </div>
+
+      <div id="warm-bars-section" class="report-section">
+        <div class="section-title"><span>七种共情电量排行</span></div>
+        <div id="warm-bars"></div>
+      </div>
+
+      <div class="report-section">
+        <div class="section-title"><span>冷战触发因素矩阵</span></div>
+        <div id="matrix-container" class="matrix-grid"></div>
+      </div>
+
+      <div class="report-section">
+        <div class="section-title"><span>吵架翻译器（发给 TA 看）</span></div>
+        <div class="dict-list">
+          <div class="dict-row"><span class="dict-left">“我没事”</span><span class="dict-right">委屈已加载 80%，别真当没事</span></div>
+          <div class="dict-row"><span class="dict-left">“你看着办吧”</span><span class="dict-right">放弃协商，进入观察期</span></div>
+          <div class="dict-row"><span class="dict-left">“嗯 / 哦 / 行”</span><span class="dict-right">情绪低电量，需要缓冲或直球</span></div>
+          <div class="dict-row"><span class="dict-left">“我先冷静一下”</span><span class="dict-right">别追问，约好时间再回来</span></div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="section-title"><span>破冰与相处处方</span></div>
+        <p id="prescription-text" style="font-size: 14px; line-height: 1.75;"></p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="copyDuoSummary()">复制对答案文案</button>
+        <button class="btn btn-secondary" onclick="restartTest()">重新测试</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="modal-auth" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+      <h3 style="margin-bottom: 6px;">🔑 需要激活授权码</h3>
+      <p style="font-size: 13px; color: var(--text-muted);">输入授权码即可开启测试（演示体验码：<strong style="color:var(--accent-gold)">VIP2026</strong>）。</p>
+      <input id="auth-input" class="input-code" type="text" placeholder="请输入授权码" />
+      <p id="auth-error" style="color: var(--accent-warm); font-size: 12px; display: none; margin-bottom: 10px;">授权码无效，请重新输入。</p>
+      <button class="btn btn-primary" onclick="verifyAuthCode()">验证并开始</button>
+    </div>
+  </div>
+
+  <div id="modal-history" class="modal-backdrop">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-right:24px;">
+        <h3>最近测试记录</h3>
+        <button onclick="clearHistory()" style="background:none; border:none; color:var(--accent-warm); font-size:12px; cursor:pointer;">清除记录</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      requireAuth: true,
+      validCodes: ['VIP2026', '8888'],
+      storageKeyAuth: 'duo_signals_auth_v1',
+      storageKeyHistory: 'duo_signals_history_v1'
+    };
+
+    const ICE_DIMS = [
+      { id: 'I1', name: '已读不回', en: 'READ_SILENCE', desc: '生气或委屈时习惯先吊着不回，靠延迟回应传递不满。', pair: 'W1', tip: '把“先晾着”改成“我有点卡壳，晚点回你”，既留空间又不制造悬念。' },
+      { id: 'I2', name: '敷衍句号', en: 'MONO_REPLY', desc: '用“嗯、哦、行、随便”收尾对话，切断进一步沟通的入口。', pair: 'W2', tip: '情绪上头时先停打字，别用敷衍字眼扎人。' },
+      { id: 'I3', name: '翻旧账冷嘲', en: 'SARCASM_LOOP', desc: '不直接说痛点，改用阴阳怪气或历史失误去刺对方。', pair: 'W3', tip: '只聊眼下这一件事，把“你以前总是”换成“我这次在意的是”。' },
+      { id: 'I4', name: '断崖失联', en: 'GHOST_PULL', desc: '压力或冲突一出现就彻底消失，让对方在猜测里耗尽耐心。', pair: 'W4', tip: '哪怕只想独处，也先给一个明确的时间锚点（比如 2 小时后见）。' },
+      { id: 'I5', name: '情绪连坐', en: 'SPILLOVER', desc: '把工作或外界的烦躁直接甩进亲密关系，用冷脸惩罚伴侣。', pair: 'W5', tip: '进门或回消息前做个 30 秒交接：“今天被工作气到了，不是针对你。”' },
+      { id: 'I6', name: '拒绝修复', en: 'NO_REPAIR', desc: '事后明明知道误会了，也死撑着不主动递台阶、不认错。', pair: 'W6', tip: '修复不等于认输，一句“刚才那句我冲了”就能降一半火。' },
+      { id: 'I7', name: '算账记仇', en: 'SCORE_KEEP', desc: '把每次委屈都存进小本本，平时不说，关键时刻一次性清算。', pair: 'W7', tip: '小账随手结清，别等攒成总账才掀桌子。' }
+    ];
+
+    const WARM_DIMS = [
+      { id: 'W1', name: '及时回响', en: 'TIMELY_PING', desc: '即使忙或没想好解法，也能给对方一个让人安心的回应。' },
+      { id: 'W2', name: '情绪接住', en: 'HOLD_SPACE', desc: '听到抱怨时不急着讲道理，先听懂对方背后的委屈。' },
+      { id: 'W3', name: '直球表达', en: 'PLAIN_SPEAK', desc: '愿意把真实需求说清楚，不靠反话和冷战逼对方猜。' },
+      { id: 'W4', name: '边界预告', en: 'CLEAR_PACE', desc: '需要独处时能温柔说明，既守住自己也不让伴侣慌。' },
+      { id: 'W5', name: '频道切换', en: 'CO_REGULATE', desc: '能察觉双方情绪过载，主动把气氛从对抗拉回合作。' },
+      { id: 'W6', name: '主动递梯', en: 'REPAIR_MOVE', desc: '冲突过后愿意先伸出橄榄枝，不让冷战无限拉长。' },
+      { id: 'W7', name: '当下翻篇', en: 'FRESH_SLATE', desc: '认清问题后能真正翻页，不把旧怨当成长期武器。' }
+    ];
+
+    const OPTIONS = [
+      { key: 'A', label: '几乎不会 / 很不像我', score: 1 },
+      { key: 'B', label: '偶尔这样 / 轻微符合', score: 2 },
+      { key: 'C', label: '看情况 / 一半一半', score: 3 },
+      { key: 'D', label: '经常这样 / 比较像我', score: 4 },
+      { key: 'E', label: '几乎总是 / 非常符合', score: 5 }
+    ];
+
+    const QUESTIONS = [
+      { q: '闹别扭时，你有时会故意已读不回，想让对方先急起来、先来哄你。', w: { I1: 1.0, I4: 0.4 } },
+      { q: '对方发来长篇解释时，你越生气越容易只回“嗯”“哦”“行”“随便”。', w: { I2: 1.0, I1: 0.4 } },
+      { q: '吵架时你容易冒出带刺的反话，比如“行啊你最懂”“那你找别人呗”。', w: { I3: 1.0, I7: 0.4 } },
+      { q: '矛盾升级时，你第一反应是直接消失、不接电话或关免打扰，直到自己缓过来。', w: { I4: 1.0, I1: 0.4 } },
+      { q: '哪怕对方没做错什么，只要你忙或累，也会对伴侣的提问显得不耐烦。', w: { I5: 1.0, I2: 0.4 } },
+      { q: '冷战结束后，哪怕心里知道自己也有份，你也很难主动先发一句软话。', w: { I6: 1.0, I3: 0.4 } },
+      { q: '你习惯把伴侣以前的疏忽记在心里，一吵架就忍不住翻出来当论据。', w: { I7: 1.0, I3: 0.4 } },
+      { q: '对方回消息慢时，你会先发一句“我有点在意，忙完回我”，而不是冷着脸等。', w: { W1: 1.0, W3: 0.4 } },
+      { q: '伴侣吐槽委屈时，你能先说“我懂你为什么难受”，而不是急着辩解或讲道理。', w: { W2: 1.0, W5: 0.4 } },
+      { q: '想要被哄或想要陪伴时，你能比较直接地说出来，而不是靠冷脸逼对方猜。', w: { W3: 1.0, W1: 0.4 } },
+      { q: '你需要独处冷静时，会明确告诉对方“我需要 1 小时缓一缓，之后再聊”。', w: { W4: 1.0, W5: 0.4 } },
+      { q: '两个人都在气头上时，你能察觉气氛不对，主动提议先喝口水或暂停争执。', w: { W5: 1.0, W6: 0.4 } },
+      { q: '冷战超过半天，你会觉得比赢吵架更重要，愿意先递个台阶把话接上。', w: { W6: 1.0, W7: 0.4 } },
+      { q: '误会解开后，你能真正让这件事过去，不会在下次吵架时拿出来补刀。', w: { W7: 1.0, W5: 0.4 } },
+      { q: '你觉得“冷处理”只有在提前沟通好的前提下才算健康，否则就是伤害。', w: { W4: 1.0, W1: 0.4 } },
+      { q: '看到对方明显在敷衍你时，你能平静指出“我感觉我们现在没在同一个频道”。', w: { W3: 1.0, W2: 0.4 } },
+      { q: '当你委屈到极点时，反而会变得异常礼貌、客气，甚至比平时更疏离。', w: { I2: 1.0, I6: 0.4 } },
+      { q: '面对伴侣的道歉，你有时会故意冷淡测试“这是真心的还是敷衍的”。', w: { I1: 0.7, I7: 0.7 } },
+      { q: '工作或生活一团糟时，你很容易把低气压带进聊天框，让对方莫名挨冻。', w: { I5: 1.0, I4: 0.4 } },
+      { q: '争执中你更倾向于用沉默“惩罚”对方的不懂事，而不是说明你的底线。', w: { I4: 0.7, I6: 0.7 } },
+      { q: '在关系里，你能够把“对方的态度”和“对方的人品”分开来看，不轻易贴标签。', w: { W7: 1.0, W2: 0.4 } },
+      { q: '当伴侣情绪崩溃时，你不会因为觉得麻烦就拉黑、断联或装死。', w: { W2: 1.0, W6: 0.4 } },
+      { q: '你习惯用具体的请求代替抱怨，比如“今晚能陪我吃个饭吗”而不是“你根本不管我”。', w: { W3: 1.0, W7: 0.4 } },
+      { q: '即使自己也很累，你也能给伴侣一个简短、有温度的确认（如“抱抱，晚点细聊”）。', w: { W1: 1.0, W5: 0.4 } },
+      { q: '冷战时你心里其实很想被哄，但嘴上和行动上却把所有靠近都推开。', w: { I1: 0.7, I6: 0.7 } },
+      { q: '你容易在脑海里把一次小摩擦放大成“他根本不在乎我”的定论。', w: { I7: 0.7, I3: 0.7 } },
+      { q: '如果伴侣一直不低头，你会觉得自己的冷漠完全是“被逼出来的”。', w: { I6: 0.7, I5: 0.7 } },
+      { q: '沟通卡住时，你愿意换一种说法重来，而不是死磕同一句气话。', w: { W5: 1.0, W3: 0.4 } },
+      { q: '当你们的作息或情绪节奏错位时，你能协商出一个双方都能接受的缓冲规则。', w: { W4: 1.0, W6: 0.4 } },
+      { q: '经历过摩擦后，你们往往能比之前更懂彼此的雷区，而不是越吵越生分。', w: { W7: 1.0, W6: 0.4 } },
+      { q: '你觉得真正成熟的关系，允许各自有情绪，但不把沉默当武器。', w: { W2: 0.7, W4: 0.7 } },
+      { q: '当你生气却不想说错话时，会选择先写下来整理，再开口沟通。', w: { W5: 0.7, W3: 0.7 } },
+      { q: '在亲密互动中，你更看重“愿意一起解决”的态度，而不是谁先服软。', w: { W6: 0.7, W1: 0.7 } },
+      { q: '一旦感受到伴侣在递台阶，你通常能顺着接住，让冷战及时止损。', w: { W6: 0.7, W7: 0.7 } },
+      { q: '回顾最近的感情沟通，你觉得自己在“表达需求”和“接住对方”之间算比较稳。', w: { W2: 0.7, W3: 0.7 } }
+    ];
+
+    let state = {
+      mode: 'dual',
+      currentIndex: 0,
+      answers: new Array(QUESTIONS.length).fill(null),
+      latestReport: null
+    };
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === mode));
+    }
+
+    function handleStartClick() {
+      if (CONFIG.requireAuth && !localStorage.getItem(CONFIG.storageKeyAuth)) {
+        document.getElementById('auth-error').style.display = 'none';
+        document.getElementById('modal-auth').classList.add('open');
+        return;
+      }
+      startQuiz();
+    }
+
+    function verifyAuthCode() {
+      const code = document.getElementById('auth-input').value.trim().toUpperCase();
+      if (CONFIG.validCodes.includes(code)) {
+        localStorage.setItem(CONFIG.storageKeyAuth, '1');
+        closeModals();
+        startQuiz();
+      } else {
+        document.getElementById('auth-error').style.display = 'block';
+      }
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    function startQuiz() {
+      state.currentIndex = 0;
+      state.answers = new Array(QUESTIONS.length).fill(null);
+      renderQuestion();
+      showView('view-quiz');
+    }
+
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const item = QUESTIONS[idx];
+      document.getElementById('quiz-counter').textContent = `第 ${idx + 1} / ${QUESTIONS.length} 题`;
+      document.getElementById('quiz-progress').style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('q-number').textContent = String(idx + 1).padStart(2, '0') + '.';
+      document.getElementById('q-text').textContent = item.q;
+
+      const box = document.getElementById('options-container');
+      box.innerHTML = '';
+      OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn' + (state.answers[idx] === opt.score ? ' active' : '');
+        btn.innerHTML = `<span class="opt-key">${opt.key}</span><span>${opt.label}</span>`;
+        btn.onclick = () => {
+          state.answers[idx] = opt.score;
+          renderQuestion();
+          setTimeout(() => {
+            if (state.currentIndex < QUESTIONS.length - 1) {
+              state.currentIndex++;
+              renderQuestion();
+            }
+          }, 160);
+        };
+        box.appendChild(btn);
+      });
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-prev').style.opacity = idx === 0 ? '0.4' : '1';
+      document.getElementById('btn-next').textContent = idx === QUESTIONS.length - 1 ? '提交并生成报告' : '下一题';
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.answers[state.currentIndex] === null) {
+        alert('请先选择最贴近你直觉的一项');
+        return;
+      }
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        runAnalysisSequence();
+      }
+    }
+
+    function fillDemoAndRun() {
+      state.answers = QUESTIONS.map(() => Math.floor(Math.random() * 5) + 1);
+      const report = computeScores();
+      state.latestReport = report;
+      saveToHistory(report);
+      renderReport(report);
+      showView('view-report');
+    }
+
+    function computeScores() {
+      const raw = {}, maxP = {}, minP = {};
+      [...ICE_DIMS, ...WARM_DIMS].forEach(d => { raw[d.id] = 0; maxP[d.id] = 0; minP[d.id] = 0; });
+
+      QUESTIONS.forEach((q, idx) => {
+        const ans = state.answers[idx] || 3;
+        Object.entries(q.w).forEach(([dimId, w]) => {
+          raw[dimId] += ans * w;
+          maxP[dimId] += 5 * w;
+          minP[dimId] += 1 * w;
+        });
+      });
+
+      const norm = id => {
+        const span = maxP[id] - minP[id];
+        return span <= 0 ? 50 : Math.round(((raw[id] - minP[id]) / span) * 100);
+      };
+
+      const iceResults = ICE_DIMS.map(d => ({ ...d, score: norm(d.id) })).sort((a, b) => b.score - a.score);
+      const warmResults = WARM_DIMS.map(d => ({ ...d, score: norm(d.id) })).sort((a, b) => b.score - a.score);
+      const avgIce = Math.round(iceResults.reduce((s, d) => s + d.score, 0) / iceResults.length);
+      const avgWarm = Math.round(warmResults.reduce((s, d) => s + d.score, 0) / warmResults.length);
+
+      let verdictTitle = '冰火拉扯型';
+      let verdictText = '你的冷暴力防线和共情续航都在中等偏上，吵架时容易一边想靠近一边先关机。';
+      if (avgIce >= 65 && avgWarm <= 48) {
+        verdictTitle = '高冰点 · 低续航（静音关机警报）';
+        verdictText = '摩擦一来就容易降到冰点，伴侣很容易觉得被“冻住”。建议先约定 30 分钟冷静暗号，再回来对焦。';
+      } else if (avgWarm >= 65 && avgIce <= 45) {
+        verdictTitle = '高电量 · 低冰点（稳健共情派）';
+        verdictText = '你比较少用冷战惩罚对方，沟通续航充足；注意别因为太能扛而把自己的委屈憋成内伤。';
+      } else if (avgIce >= 60 && avgWarm >= 60) {
+        verdictTitle = '反差双核型（嘴硬心软高手）';
+        verdictText = '平时能接住对方，但一踩雷区就会秒切冷模式，属于典型的“需要台阶但死撑着不开口”。';
+      }
+
+      return {
+        id: Date.now(),
+        date: new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        mode: state.mode,
+        iceResults,
+        warmResults,
+        topIce: iceResults[0],
+        topWarm: warmResults[0],
+        avgIce,
+        avgWarm,
+        verdictTitle,
+        verdictText
+      };
+    }
+
+    function runAnalysisSequence() {
+      showView('view-analyzing');
+      const steps = ['step-1', 'step-2', 'step-3', 'step-4'];
+      steps.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('done');
+        el.lastElementChild.textContent = '等待中';
+      });
+      steps.forEach((id, i) => {
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          el.classList.add('done');
+          el.lastElementChild.textContent = '已完成';
+        }, (i + 1) * 420);
+      });
+      setTimeout(() => {
+        const report = computeScores();
+        state.latestReport = report;
+        saveToHistory(report);
+        showView('view-sealed');
+      }, 1950);
+    }
+
+    function unlockReport() {
+      if (!state.latestReport) return;
+      renderReport(state.latestReport);
+      showView('view-report');
+    }
+
+    function renderReport(report) {
+      const isDual = report.mode === 'dual';
+      document.getElementById('report-badge').textContent = isDual ? 'ICE VS BATTERY · 双轨报告' : 'ICE CONCENTRATION · 基础报告';
+      document.getElementById('report-main-title').textContent = isDual ? '冷暴力浓度 VS 共情电量' : '你的冷暴力浓度报告';
+      document.getElementById('radar-title').textContent = isDual ? '双轨冰点/电量雷达' : '七维冷暴力雷达';
+      document.getElementById('warm-bars-section').style.display = isDual ? 'block' : 'none';
+
+      const heroEl = document.getElementById('report-hero-container');
+      if (isDual) {
+        heroEl.innerHTML = `
+          <div class="dual-hero">
+            <div class="hero-box ice">
+              <div class="hero-kicker">冷暴力浓度 · 均分 ${report.avgIce}</div>
+              <div class="hero-en">${report.topIce.en}</div>
+              <div class="hero-name">${report.topIce.name}</div>
+              <div class="hero-score">${report.topIce.score}%</div>
+            </div>
+            <div class="hero-box warm">
+              <div class="hero-kicker">共情电量 · 均分 ${report.avgWarm}</div>
+              <div class="hero-en">${report.topWarm.en}</div>
+              <div class="hero-name">${report.topWarm.name}</div>
+              <div class="hero-score">${report.topWarm.score}%</div>
+            </div>
+          </div>
+        `;
+      } else {
+        heroEl.innerHTML = `
+          <div class="hero-box ice" style="margin-bottom:16px; text-align:center;">
+            <div class="hero-kicker">综合冷暴力浓度 ${report.avgIce}% · 主导表现</div>
+            <div class="hero-en">${report.topIce.en}</div>
+            <div class="hero-name">${report.topIce.name}（${report.topIce.score}%）</div>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">${report.topIce.desc}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('verdict-tag').textContent = `诊断结论：${report.verdictTitle}`;
+      document.getElementById('verdict-text').textContent = report.verdictText;
+
+      renderRadarSVG(report);
+
+      document.getElementById('ice-bars').innerHTML = report.iceResults.map(d => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span><strong>${d.name}</strong> <span style="color:var(--text-dim);font-size:11px;">${d.en}</span></span>
+            <span style="color:var(--accent-ice);font-weight:700;">${d.score}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill-ice" style="width:${d.score}%"></div></div>
+        </div>
+      `).join('');
+
+      if (isDual) {
+        document.getElementById('warm-bars').innerHTML = report.warmResults.map(d => `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span><strong>${d.name}</strong> <span style="color:var(--text-dim);font-size:11px;">${d.en}</span></span>
+              <span style="color:var(--accent-warm);font-weight:700;">${d.score}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-warm" style="width:${d.score}%"></div></div>
+          </div>
+        `).join('');
+      }
+
+      const map = Object.fromEntries(report.iceResults.map(d => [d.id, d.score]));
+      const triggers = [
+        { title: '消息延迟与冷处理', score: Math.round((map.I1 + map.I4) / 2), desc: '等不到回应时容易拉黑、断联或吊着。' },
+        { title: '反话刺伤与翻旧账', score: Math.round((map.I3 + map.I7) / 2), desc: '情绪一上来就拿历史失误做武器。' },
+        { title: '敷衍句号与拒绝修复', score: Math.round((map.I2 + map.I6) / 2), desc: '用“哦/行”关门，事后死撑不递台阶。' },
+        { title: '外界低气压连坐', score: Math.round((map.I5 + map.I2) / 2), desc: '工作或疲惫直接转嫁到伴侣身上。' }
+      ];
+      const level = sc => sc >= 80 ? ['极强', 'lvl-4'] : sc >= 60 ? ['强烈', 'lvl-3'] : sc >= 30 ? ['中等', 'lvl-2'] : ['较弱', 'lvl-1'];
+
+      document.getElementById('matrix-container').innerHTML = triggers.map(t => {
+        const [label, cls] = level(t.score);
+        return `
+          <div class="matrix-item ${cls}">
+            <span class="matrix-tag">${label} · ${t.score}</span>
+            <div style="font-size:13px; font-weight:600; margin-bottom:4px;">${t.title}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${t.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      const paired = report.warmResults.find(w => w.id === report.topIce.pair);
+      document.getElementById('prescription-text').innerHTML = `
+        你最突出的冰点反应是<strong>「${report.topIce.name}」（${report.topIce.score}%）</strong>：${report.topIce.desc}<br><br>
+        ${isDual && paired ? `对应的共情电量<strong>「${paired.name}」</strong>为 <strong>${paired.score}%</strong>。` : ''}
+        <strong>破冰建议：</strong>${report.topIce.tip}
+      `;
+    }
+
+    function renderRadarSVG(report) {
+      const size = 300, cx = 150, cy = 150, radius = 100;
+      const dims = ICE_DIMS;
+      const iMap = Object.fromEntries(report.iceResults.map(d => [d.id, d.score]));
+      const wMap = Object.fromEntries(report.warmResults.map(d => [d.id, d.score]));
+      const pt = (idx, val) => {
+        const ang = (Math.PI * 2 * idx) / dims.length - Math.PI / 2;
+        const r = (val / 100) * radius;
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+      let grid = '';
+      [25, 50, 75, 100].forEach(lv => {
+        grid += `<polygon points="${dims.map((_, i) => pt(i, lv).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+      });
+      let axes = '', labels = '';
+      dims.forEach((d, i) => {
+        const [x, y] = pt(i, 100);
+        const [lx, ly] = pt(i, 122);
+        axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+        labels += `<text x="${lx}" y="${ly}" fill="#9ca3af" font-size="11" text-anchor="middle" dominant-baseline="middle">${d.name}</text>`;
+      });
+      const iPoly = `<polygon points="${dims.map((d, i) => pt(i, iMap[d.id]).join(',')).join(' ')}" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>`;
+      const wPoly = report.mode === 'dual'
+        ? `<polygon points="${dims.map((d, i) => pt(i, wMap[d.pair]).join(',')).join(' ')}" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="2"/>`
+        : '';
+      const legend = report.mode === 'dual'
+        ? `<div style="display:flex;justify-content:center;gap:16px;font-size:12px;margin-top:6px;">
+             <span style="color:#38bdf8;">● 冷暴力浓度</span>
+             <span style="color:#fb7185;">● 共情电量</span>
+           </div>`
+        : '';
+      document.getElementById('radar-container').innerHTML = `<div><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${grid}${axes}${iPoly}${wPoly}${labels}</svg>${legend}</div>`;
+    }
+
+    function saveToHistory(report) {
+      const list = JSON.parse(localStorage.getItem(CONFIG.storageKeyHistory) || '[]');
+      list.unshift(report);
+      localStorage.setItem(CONFIG.storageKeyHistory, JSON.stringify(list.slice(0, 10)));
+    }
+
+    function openHistoryModal() {
+      const list = JSON.parse(localStorage.getItem(CONFIG.storageKeyHistory) || '[]');
+      const box = document.getElementById('history-list');
+      if (!list.length) {
+        box.innerHTML = '<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:20px 0;">暂无测试记录</p>';
+      } else {
+        box.innerHTML = list.map((item, idx) => `
+          <div class="history-item" onclick="loadHistoryItem(${idx})">
+            <div>
+              <strong>冰点 ${item.avgIce}%</strong>${item.mode === 'dual' ? ` VS <strong>电量 ${item.avgWarm}%</strong>` : ''}
+              <div style="font-size:11px; color:var(--text-muted);">${item.date} · ${item.verdictTitle}</div>
+            </div>
+            <span style="color:var(--accent-gold);">查看 →</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-history').classList.add('open');
+    }
+
+    function loadHistoryItem(idx) {
+      const list = JSON.parse(localStorage.getItem(CONFIG.storageKeyHistory) || '[]');
+      if (list[idx]) {
+        state.latestReport = list[idx];
+        closeModals();
+        renderReport(list[idx]);
+        showView('view-report');
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(CONFIG.storageKeyHistory);
+      openHistoryModal();
+    }
+
+    function copyDuoSummary() {
+      const r = state.latestReport;
+      if (!r) return;
+      const text = `【冷暴力浓度 VS 共情电量 · 对答案】\n结论：${r.verdictTitle}\n冷暴力浓度：${r.avgIce}%（主导：${r.topIce.name}）\n共情电量：${r.avgWarm}%（主导：${r.topWarm.name}）\n破冰建议：${r.topIce.tip}`;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => alert('对答案文案已复制，快发给 TA 对比！'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert('对答案文案已复制，快发给 TA 对比！');
+      } catch (e) {
+        prompt('请长按复制以下文案：', text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function restartTest() {
+      showView('view-home');
+    }
+  </script>
+</body>
+</html>
